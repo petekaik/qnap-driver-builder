@@ -41,7 +41,8 @@ differently.
 ├── apply_configs.py          # writes DRIVER_CONFIGS into the kernel .config
 ├── drivers/
 │   ├── dvb/manifest.sh       # plugin #1: the WinTV-dualHD DVB chain
-│   └── usb-serial/manifest.sh # plugin #2: FTDI / CH340 / PL2303 / CP210x
+│   ├── usb-serial/manifest.sh # plugin #2: FTDI / CH340 / PL2303 / CP210x
+│   └── i915-ebfix/            # plugin #3: kprobe fix for an i915 invalid free (source in src/)
 ├── scripts/
 │   ├── lib-drivers.sh        # manifest loading, validation and config merging
 │   ├── load-modules.sh       # boot loader: reinstall + insmod modules, sync firmware
@@ -88,6 +89,7 @@ Modules produced, per family (each manifest's `DRIVER_MODULES`):
 |---|---|
 | `dvb` | `em28xx` `em28xx-v4l` `em28xx-dvb` `em28xx-rc` `dvb-usb` `si2168` `si2157` `tuner` `tveeprom` `videobuf2-common` `videobuf2-memops` `videobuf2-v4l2` `videobuf2-vmalloc` |
 | `usb-serial` | `usbserial` `ftdi_sio` `ch341` `pl2303` `cp210x` |
+| `i915-ebfix` | `i915_ebfix` (out-of-tree, built from `drivers/i915-ebfix/src`) |
 
 Modules are built by subtree and collected by name (`find … -name <mod>.ko`)
 rather than by hard-coded path, because `tveeprom` and `tuner` have moved
@@ -115,7 +117,7 @@ the download).
 #    build context. The paths must be container-absolute, and DRIVERS
 #    selects the families to build.
 cp .env.example .env
-# .env.example already sets: DRIVERS="dvb usb-serial"
+# .env.example already sets: DRIVERS="dvb usb-serial i915-ebfix"
 
 # 2. Build the builder image.
 docker build -f Dockerfile -t qnap-driver-builder .

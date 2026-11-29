@@ -9,7 +9,7 @@
 !.env.example
 
 # Downloaded QNAP GPL kernel source and the extracted tree (several GB).
-src/
+/src/
 
 # Build outputs.
 modules/

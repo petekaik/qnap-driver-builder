@@ -11,7 +11,7 @@ disagree about what a family contains.
 | `DRIVER_NAME` | yes | Must equal the directory name. The key used in `DRIVERS=`. |
 | `DRIVER_DESCRIPTION` | yes | One line, for logs. |
 | `DRIVER_CONFIGS` | yes | Space-separated `KEY=VALUE` tokens, written into the kernel `.config`. |
-| `DRIVER_DIRS` | yes | `make M=<dir>` subtrees, in dependency order. |
+| `DRIVER_DIRS` | yes | `make M=<dir>` subtrees, in dependency order. Relative to the kernel tree; an absolute path (`$DRIVER_ROOT/drivers/<name>/src`) builds out-of-tree source shipped in the family's own directory — see `i915-ebfix`. Such a module's symbols are not passed to later families, so it must export nothing another family needs. |
 | `DRIVER_MODULES` | yes | `.ko` basenames to collect. |
 | `DRIVER_LOAD_ORDER` | yes | `insmod` order. Must be a subset of `DRIVER_MODULES`. |
 | `DRIVER_SEARCH_ROOTS` | yes | Where to `find` each `.ko`. |
