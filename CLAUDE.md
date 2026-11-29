@@ -9,9 +9,11 @@ Cross-builds the kernel modules QNAP's stock QTS kernel omits, so hardware QTS
 ignores works on an **x86_64 QNAP NAS running QTS 5.2.x, kernel
 `5.10.60-qnap`**. The exact device and QTS release are environment
 configuration: they live in `QNAP_DEVICE` and `QNAP_VER` in `.env`, not here.
-Two driver families are carried: **dvb** — a **Hauppauge
-WinTV-dualHD** (USB `2040:8265`) DVB-T/T2 stick — and **usb-serial**, so a
-USB-TTL cable enumerates as `/dev/ttyUSB0`.
+Three driver families are carried: **dvb** — a **Hauppauge
+WinTV-dualHD** (USB `2040:8265`) DVB-T/T2 stick — **usb-serial**, so a
+USB-TTL cable enumerates as `/dev/ttyUSB0`, and **i915-ebfix**, an out-of-tree
+kprobe module that clamps the i915 execbuffer cleanup loop (mainline `ebe162db`)
+on the one kernel build it byte-checks; it refuses to load on any other.
 
 Everything compiles in a Docker container against QNAP's published GPL kernel
 source (`mammo0/qnap-qts-toolchain:vivid`). The NAS only ever receives finished
