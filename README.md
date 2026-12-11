@@ -2,30 +2,30 @@
 
 Builds the kernel modules that QNAP's stock QTS kernel does not ship, so
 hardware QTS ignores works on an x86_64 QNAP NAS. It currently carries three
-driver families: **DVB** — a **Hauppauge WinTV-dualHD** (USB `2040:8265`)
-DVB-T/T2 stick — **USB-serial**, so a USB-TTL cable enumerates as
+driver families: **DVB** (a **Hauppauge WinTV-dualHD** (USB `2040:8265`)
+DVB-T/T2 stick), **USB-serial**, so a USB-TTL cable enumerates as
 `/dev/ttyUSB0`, and **i915-ebfix**, a kprobe fix for an i915 crash that
 stopped hardware transcoding.
 
 The modules are compiled **in a Docker container** against QNAP's published GPL
-kernel source — nothing is built natively on the NAS, which is why this works at
+kernel source: nothing is built natively on the NAS, which is why this works at
 all on a locked-down QTS install.
 
 | | |
 |---|---|
 | Target platform | x86_64 QNAP NAS on QTS 5.2.x, kernel `5.10` (`5.10.60-qnap`) |
-| Exact device + release | environment configuration — set by `QNAP_DEVICE` and `QNAP_VER` in `.env`, not pinned here |
+| Exact device + release | environment configuration: set by `QNAP_DEVICE` and `QNAP_VER` in `.env`, not pinned here |
 | Tuner | Hauppauge WinTV-dualHD, USB ID `2040:8265` (em28xx bridge + Si2168 demod + Si2157 tuner) |
 | Toolchain | [`mammo0/qnap-qts-toolchain:vivid`](https://github.com/mammo0/qnap-qts-toolchain) |
 
 ## Status
 
 The manifests, scripts and configs are checked for syntax and internal
-consistency — `scripts/verify-module-list.sh` runs clean, as does
+consistency: `scripts/verify-module-list.sh` runs clean, as does
 `check-secrets.sh` (a user-level tool on `PATH`, shared across projects rather
 than vendored here). The pipeline has been run end to end: the build produced all
 18 modules, they were deployed to the NAS, `insmod`ed against the running
-kernel, and the **boot path is verified** — a cold reboot on 2026-10-08 brought
+kernel, and the **boot path is verified**: a cold reboot on 2026-10-08 brought
 back `/dev/dvb/adapter0` + `adapter1` and `/dev/ttyUSB0` unattended. Expect to
 adjust a manifest's `DRIVER_DIRS` if your kernel tree lays a subtree out
 differently.
@@ -65,13 +65,13 @@ differently.
 └── .dockerignore
 ```
 
-There is no `1_` script — step 1 is the `docker build` below.
+There is no `1_` script: step 1 is the `docker build` below.
 
 ## Build pipeline
 
 1. `build_env.sh` sources `.env`, defining `SRC_DIR`, `KERNEL_DIR`,
    `QNAP_KERNEL_CONFIG_FILE`, `DRIVERS` and friends. **All paths in `.env` must
-   be container-absolute** (`/build/...`) — see Quick start.
+   be container-absolute** (`/build/...`): see Quick start.
 2. `2_build_modules.sh` resolves the driver manifests named in `DRIVERS` and
    downloads `GPL_QTS-<QNAP_VER>_Kernel.tar.gz` from QNAP's SourceForge GPL
    archive into `$SRC_DIR` (split-file fallback included), then copies the
@@ -110,11 +110,11 @@ enabled manifests agree on every `CONFIG_*` value.
 
 ## Quick start
 
-Run these **on the NAS** (or any Docker host — the build is fully offline after
+Run these **on the NAS** (or any Docker host: the build is fully offline after
 the download).
 
 ```bash
-# 1. Seed .env first — the container sources it, so it must be in the
+# 1. Seed .env first: the container sources it, so it must be in the
 #    build context. The paths must be container-absolute, and DRIVERS
 #    selects the families to build.
 cp .env.example .env
@@ -143,7 +143,7 @@ sudo mkdir -p /lib/modules/$(uname -r)/extra
 sudo cp modules/*.ko /lib/modules/$(uname -r)/extra/
 sudo depmod -a "$(uname -r)"
 
-# Firmware for the Si2168 demod — not shipped here, see below.
+# Firmware for the Si2168 demod: not shipped here, see below.
 sudo cp dvb-demod-si2168-*.fw /lib/firmware/
 
 # Load and verify. modprobe resolves the dependency order via depmod
@@ -155,13 +155,13 @@ dmesg | tail -30 | grep -E 'em28xx|si2168|si2157'
 
 The boot loader, `scripts/load-modules.sh`, does the install half of this on
 every boot (see *Surviving reboots*). Once a USB-TTL cable is attached,
-`ls /dev/ttyUSB0` is what the `usb-serial` family adds — `dmesg` names which
+`ls /dev/ttyUSB0` is what the `usb-serial` family adds: `dmesg` names which
 chip bound.
 
 ### Building here, deploying there
 
 The build wants ~10 GB and a Docker host; the NAS wants neither. When they are
-different machines, only four paths ever need to cross — the ones the boot path
+different machines, only four paths ever need to cross: the ones the boot path
 reads:
 
 ```bash
@@ -173,7 +173,7 @@ sh scripts/deploy-to-nas.sh              # rsync, rewrite .deploy-manifest, veri
 It syncs `scripts/`, `drivers/` and `modules/` with `--delete`, rewrites
 `.deploy-manifest` with the current commit, then re-checks every file by sha256.
 `firmware/` is the exception: it is not vendored here, so the NAS usually holds
-the only copy, and the script only ever pushes it — never deletes there. It
+the only copy, and the script only ever pushes it, never deletes there. It
 loads nothing, so a `.ko` already in memory keeps running until the next reboot.
 
 ## Firmware
@@ -207,7 +207,7 @@ Two things QTS undoes for you:
   idempotent, and re-running it is the repair step after a QTS update that
   loses the boot path. It installs exactly two things, because on QTS only two
   things can work: a flash `autorun.sh` on the boot partition (the only hook
-  that runs at boot — `/` is a 400 MB tmpfs, so everything under `/etc` is
+  that runs at boot: `/` is a 400 MB tmpfs, so everything under `/etc` is
   wiped on every restart), and a watchdog line in `/etc/config/crontab`, which
   is persistent. A Control Panel *Startup* entry pointing at
   `scripts/load-modules.sh` also works if you prefer to wire it by hand.
@@ -234,7 +234,7 @@ services:
 ```
 
 Then scan DVB-T/T2 networks in the Tvheadend UI. The recording/transcode side of
-that stack is a separate project — see below. The full set of expectations the
+that stack is a separate project: see below. The full set of expectations the
 container places on this host (a `/dev/dvb` with at least one `frontend*` node,
 em28xx bind timing, why `privileged: true` is needed) is written up in
 [`docs/02-dvb-host-contract.md`](docs/02-dvb-host-contract.md).
@@ -247,7 +247,7 @@ conventions and a worked example are in
 
 ## Where this fits
 
-This repository is the driver half of a small home PVR setup — it exists so the
+This repository is the driver half of a small home PVR setup: it exists so the
 rest of that setup has a `/dev/dvb` to record from. The other halves are
 separate projects, and neither is needed to use this one: the modules are
 useful to any QTS host that wants a DVB adapter.
@@ -259,21 +259,21 @@ useful to any QTS host that wants a DVB adapter.
 
 ## Troubleshooting
 
-**`firmware file 'dvb-demod-si2168-*.fw' not found`** — copy the requested file
+**`firmware file 'dvb-demod-si2168-*.fw' not found`**: copy the requested file
 to `/lib/firmware/` and reload the driver.
 
-**Build fails with `Module.symvers` errors** — a module is being built before the
+**Build fails with `Module.symvers` errors**: a module is being built before the
 one it depends on. Build the dependency subtrees (`media/dvb-core`,
 `media/dvb-frontends`, `media/tuners`, `media/common`) ahead of the top-level
 em28xx modules by reordering `DRIVER_DIRS` in the driver's manifest.
 
-**Modules do not load / `Invalid module format`** — the `.ko` was built for a
+**Modules do not load / `Invalid module format`**: the `.ko` was built for a
 different kernel. Check `uname -r` against `KERNEL_VER`/`QNAP_VER` in `.env`.
 
-**Nothing appears in `/dev/dvb`** — check `dmesg` for the firmware request
+**Nothing appears in `/dev/dvb`**: check `dmesg` for the firmware request
 first; the Si2168 will not register an adapter without firmware.
 
-**`scan no data, failed` in Tvheadend** — firmware loaded (`dmesg | grep si2168`),
+**`scan no data, failed` in Tvheadend**: firmware loaded (`dmesg | grep si2168`),
 antenna/cable connected, and the scan preset matching your transmitter/region.
 
 ## License
@@ -283,6 +283,6 @@ the Linux kernel modules remain under their own licenses (GPL v2).
 
 ## Acknowledgements
 
-- [mammo0/qnap-qts-toolchain](https://github.com/mammo0/qnap-qts-toolchain) — the QNAP cross-toolchain image.
-- QNAP — for publishing the GPL kernel source.
-- LinuxTV / V4L-DVB — for the drivers.
+- [mammo0/qnap-qts-toolchain](https://github.com/mammo0/qnap-qts-toolchain): the QNAP cross-toolchain image.
+- QNAP: for publishing the GPL kernel source.
+- LinuxTV / V4L-DVB: for the drivers.
