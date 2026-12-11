@@ -1,10 +1,11 @@
 # QNAP Driver Builder
 
 Builds the kernel modules that QNAP's stock QTS kernel does not ship, so
-hardware QTS ignores works on an x86_64 QNAP NAS. It currently carries two
+hardware QTS ignores works on an x86_64 QNAP NAS. It currently carries three
 driver families: **DVB** — a **Hauppauge WinTV-dualHD** (USB `2040:8265`)
-DVB-T/T2 stick — and **USB-serial**, so a USB-TTL cable enumerates as
-`/dev/ttyUSB0`.
+DVB-T/T2 stick — **USB-serial**, so a USB-TTL cable enumerates as
+`/dev/ttyUSB0`, and **i915-ebfix**, a kprobe fix for an i915 crash that
+stopped hardware transcoding.
 
 The modules are compiled **in a Docker container** against QNAP's published GPL
 kernel source — nothing is built natively on the NAS, which is why this works at
