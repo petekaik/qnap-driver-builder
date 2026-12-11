@@ -191,8 +191,11 @@ function build() {
             fi
 
             # Absolute: kbuild runs modpost from the tree root, not from here.
-            # A directory with no =m objects writes no Module.symvers, and
-            # naming a missing file would itself be a modpost error.
+            # A directory with no =m objects writes no Module.symvers. Naming a
+            # missing file is NOT an error on this 5.10 tree — modpost skips it
+            # silently (measured 2026-11-29: an absolute DRIVER_DIRS entry, which
+            # this line turns into a nonexistent path, still let a later family
+            # build) — so a family whose symbols another needs must be relative.
             if [ -f "$dir/Module.symvers" ]; then
                 extra_symvers="$extra_symvers $KERNEL_DIR/$dir/Module.symvers"
             fi
